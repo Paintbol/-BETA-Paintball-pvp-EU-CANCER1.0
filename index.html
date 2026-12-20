@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Paintball PVP Ultra Realistic 6.7</title>
+<style>
+:root{--cyan:#55e6ff;--panel:rgba(7,15,25,.88);--line:rgba(119,222,255,.35)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09131c;color:#fff;font-family:Arial,Helvetica,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#09131c;z-index:20;text-align:center;padding:24px}
+#loading small{display:block;color:#a8c7d5;margin-top:10px}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(90deg,rgba(3,10,17,.88),rgba(3,10,17,.35)),linear-gradient(0deg,rgba(3,10,17,.55),transparent)}
+.panel{width:min(680px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 70px #0009;backdrop-filter:blur(12px)}
+h1{font-size:clamp(26px,6vw,48px);line-height:1;margin:0;color:#e9fbff;letter-spacing:1px;text-shadow:0 0 22px #38cfff77}
+.sub{color:#b6d3df;margin:10px 0 18px}
+.tag{color:var(--cyan);font-weight:bold;letter-spacing:3px;font-size:11px;margin-bottom:9px}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.char{border:1px solid #526b7b;background:#172634;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;min-height:100px}
+.char.active{border:2px solid var(--cyan);background:#163a49;box-shadow:0 0 18px #36dfff33}
+.char .emoji{font-size:30px;display:block;margin-bottom:7px}.char b{font-size:13px}.char small{display:block;color:#a9c4d0;margin-top:4px;font-size:10px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{font-weight:800;color:#fff;border:1px solid #78dff5;background:linear-gradient(135deg,#12627c,#123449);padding:13px 12px;border-radius:12px;font-size:14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98);filter:brightness(1.2)}
+button.secondary{background:#263747;border-color:#62798a}button.gold{background:linear-gradient(135deg,#8a5b19,#49300f);border-color:#ffc96a}
+#settings{display:none;margin-top:14px;padding:14px;border:1px solid #456071;border-radius:12px;background:#0b1823}
+#settings label{display:block;margin:10px 0;color:#c9e1e9;font-size:13px}select,input{width:100%;margin-top:5px;padding:9px;border-radius:8px;background:#142b3b;color:white;border:1px solid #547386}
+#hud{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{background:#07131dcc;border:1px solid #8adff477;border-radius:10px;padding:8px 11px;font-size:12px;box-shadow:0 4px 18px #0005}
+#hud button,#controls button{pointer-events:auto}
+#hudActions{display:flex;gap:7px}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.9}
+#cross:before,#cross:after{content:"";position:absolute;background:#eaffff;box-shadow:0 0 5px #000}
+#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
+#controls{position:absolute;inset:auto 0 14px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#stick{width:118px;height:118px;border-radius:50%;background:#102b3b88;border:2px solid #b8eaff66;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#b7edff88;border:2px solid #e3fbff}
+#rightControls{display:flex;gap:10px;align-items:end;pointer-events:auto}
+#rightControls button{min-width:72px;min-height:58px}
+#shoot{background:linear-gradient(135deg,#a52c42,#551b2a);border-color:#ff9eae}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);background:#07131ddd;padding:10px 18px;border-radius:20px;border:1px solid #7ee8ff;opacity:0;transition:opacity .2s}
+#help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:11px;color:#d8edf5;background:#06111a99;padding:6px 10px;border-radius:10px;white-space:nowrap}
+@media(max-width:560px){.panel{padding:16px}.buttons{grid-template-columns:1fr 1fr}.chars{gap:6px}.char{padding:10px 3px}.top{top:7px;left:7px;right:7px}.pill{font-size:10px;padding:7px}.top .pill:last-child{display:none}#controls{padding:0 12px}#stick{width:105px;height:105px}#knob{left:28px;top:28px}#rightControls{gap:6px}#rightControls button{min-width:62px;min-height:55px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="loading"><div><h1>PAINTBALL PVP<br>ULTRA REALISTIC 6.7</h1><small>Preparando a arena 3D...</small></div></div>
+<div id="menu">
+ <div class="panel">
+  <div class="tag">ULTRA REALISTIC • 3D ARENA</div>
+  <h1>PAINTBALL PVP<br>ULTRA REALISTIC 6.7</h1>
+  <p class="sub">Entre na arena. Escolha seu personagem e comece a partida.</p>
+  <b>ESCOLHA SEU PERSONAGEM</b>
+  <div class="chars">
+   <div class="char active" data-char="cowboy"><span class="emoji">🤠</span><b>Boiadeiro</b><small>Lançador verde</small></div>
+   <div class="char" data-char="military"><span class="emoji">🪖</span><b>Menino Militar</b><small>Lançador verde-oliva</small></div>
+   <div class="char" data-char="y2k"><span class="emoji">🕶️</span><b>Menina Y2K</b><small>Lançador preto e rosa</small></div>
+  </div>
+  <div class="buttons">
+   <button id="play">▶ JOGAR — FASE 1</button>
+   <button class="gold" id="stage7">⚡ IR PARA FASE 7</button>
+   <button id="training">🎯 MODO TREINO</button>
+   <button class="secondary" id="settingsBtn">⚙ CONFIGURAÇÕES</button>
+  </div>
+  <div id="settings">
+   <label>Idioma<select id="language"><option value="pt">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></label>
+   <label>Volume <span id="volumeText">70%</span><input id="volume" type="range" min="0" max="100" value="70"></label>
+   <button class="secondary" id="closeSettings">FECHAR</button>
+  </div>
+  <p style="color:#8faab7;font-size:11px;margin:15px 0 0">Controles: use o joystick na tela e ATIRAR. No computador: WASD + mouse + espaço.</p>
+ </div>
+</div>
+<div id="hud">
+ <div class="top">
+  <div style="display:flex;gap:7px;flex-wrap:wrap"><div class="pill" id="stageName">FASE 1 — O SÍTIO</div><div class="pill" id="score">PONTOS: 0</div><div class="pill" id="enemyCount">ALVOS: 3</div></div>
+  <div id="hudActions"><button id="camera" class="secondary">1ª PESSOA</button><button id="back" class="secondary">MENU</button></div>
+ </div>
+ <div id="cross"></div><div id="toast"></div>
+ <div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="rightControls"><button id="shoot">🎯<br>ATIRAR</button></div>
+ </div>
+ <div id="help">Arraste o joystick para andar • toque em ATIRAR para lançar tinta</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#game'), menu=document.querySelector('#menu'), hud=document.querySelector('#hud');
+const loading=document.querySelector('#loading');
+let scene,camera,renderer,player,playerMesh,gun,clock=new THREE.Clock(),enemies=[],paint=[],score=0,stage=1,training=false,third=false,selected='cowboy',running=false;
+let move={x:0,y:0},keys={},yaw=0,pitch=0,lastShot=0,volume=.7;
+const stageNames=['O Sítio','A Fazenda','A Cidade','Floresta','Praia Tropical','Metrópole Neon','Assis Brasil'];
+const colors={cowboy:0x3e9b43,military:0x667b35,y2k:0xe85d9c};
+function mat(color,roughness=.85){return new THREE.MeshStandardMaterial({color,roughness});}
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+function makeTree(x,z,s=1){const trunk=mat(0x60432c),leaf=mat(0x285b36);const t=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.23*s,1.8*s,8),trunk);t.position.set(x,.9*s,z);t.castShadow=true;scene.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-i*.13)*s,1),leaf);c.position.set(x,(2+i*.55)*s,z);c.castShadow=true;scene.add(c);}}
+function makeWorld(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(stage===6?0x18243d:0x9ac4d1);scene.fog=new THREE.Fog(stage===6?0x26364a:0xa9c6bd,24,95);
+ camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+ scene.add(new THREE.HemisphereLight(0xd8efff,0x4c4934,2.0));
+ const sun=new THREE.DirectionalLight(0xfff1d5,3.1);sun.position.set(-18,30,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+ const ground= new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(stage===5?0xd6c19a:stage===3?0x555d61:stage===6?0x29323e:0x55764a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ // Terreno com pequenas variações visuais e caminho central
+ const path=box(5,.035,100,mat(stage===5?0xbca77c:0x8b8069),0,.025,0);path.castShadow=false;
+ for(let i=0;i<100;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<5&&Math.abs(z)<45)continue;makeTree(x,z,.65+Math.random()*.7);}
+ // Cercas, casas e estruturas
+ for(let z=-28;z<=28;z+=4){box(.16,1.1,.16,mat(0x70543a),-8,.55,z);box(.16,1.1,.16,mat(0x70543a),8,.55,z);if(z%8===0){box(16,.12,.14,mat(0x9a7952),0,.75,z);box(16,.12,.14,mat(0x9a7952),0,.35,z);}}
+ const house=box(7,3.8,6,mat(stage===2?0xaaa49a:0xb9a58a),-17,1.9,-16);const roof=new THREE.Mesh(new THREE.ConeGeometry(5.4,2.8,4),mat(0x713e2d));roof.position.set(-17,5.1,-16);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);
+ for(let i=0;i<9;i++){let x=(Math.random()-.5)*55,z=-35-Math.random()*12;box(1.2,1.1,1.2,mat(0x8b6b4c),x,.55,z);}
+ // Rochas
+ for(let i=0;i<24;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.4+Math.random()*.8,0),mat(0x777b75));rock.position.set((Math.random()-.5)*50,.25,(Math.random()-.5)*70);rock.scale.y=.5;rock.castShadow=true;scene.add(rock);}
+ player=new THREE.Group();player.position.set(0,0,13);scene.add(player);
+ playerMesh=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,5,8),mat(colors[selected]));body.position.y=1.15;body.castShadow=true;playerMesh.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),mat(0xd5a47e));head.position.y=1.95;head.castShadow=true;playerMesh.add(head);
+ if(selected==='cowboy'){const hat=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.12,16),mat(0x62452b));hat.position.y=2.25;playerMesh.add(hat);}
+ player.add(playerMesh);
+ gun=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.8),mat(colors[selected]));gun.position.set(.42,1.45,-.35);player.add(gun);
+ camera.position.set(0,2.3,17);camera.lookAt(0,1.5,0);
+ spawnEnemies();
+}
+function spawnEnemies(){enemies=[];let count=training?7:Math.min(3+Math.floor(stage/2),7);for(let i=0;i<count;i++){const e=new THREE.Group();e.position.set((Math.random()-.5)*22,0,-8-Math.random()*26);const c=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.85,4,8),mat(i%2?0x3c607e:0x8b4444));c.position.y=1.1;c.castShadow=true;e.add(c);const h=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),mat(0xc99b79));h.position.y=1.9;e.add(h);scene.add(e);enemies.push({mesh:e,alive:true,phase:Math.random()*6});}updateHud();}
+function updateHud(){document.querySelector('#score').textContent='PONTOS: '+score;document.querySelector('#enemyCount').textContent='ALVOS: '+enemies.filter(e=>e.alive).length;document.querySelector('#stageName').textContent='FASE '+stage+' — '+stageNames[stage-1].toUpperCase();}
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1700);}
+function start(s=1,t=false){stage=s;training=t;score=0;third=false;makeWorld();menu.style.display='none';hud.style.display='block';running=true;updateHud();toast(t?'MODO TREINO INICIADO':'FASE '+stage+' INICIADA');}
+function backMenu(){running=false;hud.style.display='none';menu.style.display='flex';}
+function shoot(){if(!running)return;const now=performance.now();if(now-lastShot<260)return;lastShot=now;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const origin=camera.position.clone();const ball=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),mat(0x37e7ed,.3));ball.position.copy(origin);scene.add(ball);paint.push({mesh:ball,dir:dir.clone(),life:0});}
+function animate(){requestAnimationFrame(animate);if(!renderer||!scene)return;const dt=Math.min(clock.getDelta(),.04);if(running){
+ let forward=move.y+(keys.KeyW||keys.ArrowUp?-1:0)+(keys.KeyS||keys.ArrowDown?1:0);let side=move.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const speed=7*dt;player.position.x+=side*speed;player.position.z+=forward*speed;player.position.x=THREE.MathUtils.clamp(player.position.x,-22,22);player.position.z=THREE.MathUtils.clamp(player.position.z,-28,22);
+ player.rotation.y=yaw;playerMesh.rotation.y=0;
+ if(third){camera.position.lerp(new THREE.Vector3(player.position.x+Math.sin(yaw)*4,player.position.y+3,player.position.z+Math.cos(yaw)*4),.12);camera.lookAt(player.position.x,1.5,player.position.z);}
+ else{camera.position.set(player.position.x,player.position.y+2.05,player.position.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;}
+ for(const e of enemies){if(!e.alive)continue;e.phase+=dt;e.mesh.position.x+=Math.sin(e.phase)*dt*.55;e.mesh.lookAt(player.position.x,0,player.position.z);}
+ for(let i=paint.length-1;i>=0;i--){const p=paint[i];p.mesh.position.addScaledVector(p.dir,dt*34);p.life+=dt;let hit=false;for(const e of enemies){if(e.alive&&p.mesh.position.distanceTo(e.mesh.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.alive=false;scene.remove(e.mesh);score+=100;hit=true;updateHud();break;}}if(hit||p.life>1.5){scene.remove(p.mesh);paint.splice(i,1);}}
+ if(!training&&enemies.every(e=>!e.alive)){toast('FASE CONCLUÍDA!');running=false;setTimeout(()=>{if(stage<7)start(stage+1,false);else{toast('VOCÊ CONCLUIU TODAS AS FASES!');backMenu();}},1800);}
+ }
+ renderer.render(scene,camera);}
+document.querySelectorAll('.char').forEach(el=>el.addEventListener('click',()=>{document.querySelectorAll('.char').forEach(c=>c.classList.remove('active'));el.classList.add('active');selected=el.dataset.char;}));
+document.querySelector('#play').onclick=()=>start(1,false);document.querySelector('#stage7').onclick=()=>start(7,false);document.querySelector('#training').onclick=()=>start(1,true);
+document.querySelector('#settingsBtn').onclick=()=>document.querySelector('#settings').style.display='block';document.querySelector('#closeSettings').onclick=()=>document.querySelector('#settings').style.display='none';
+document.querySelector('#volume').oninput=e=>{volume=e.target.value/100;document.querySelector('#volumeText').textContent=e.target.value+'%';};
+document.querySelector('#camera').onclick=()=>{third=!third;document.querySelector('#camera').textContent=third?'3ª PESSOA':'1ª PESSOA';};
+document.querySelector('#back').onclick=backMenu;document.querySelector('#shoot').onpointerdown=e=>{e.preventDefault();shoot();};
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);updateStick(e);});
+stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)updateStick(e);});
+function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/43,dy=(e.clientY-cy)/43;const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len;}move.x=dx;move.y=dy;knob.style.transform=`translate(${dx*31}px,${dy*31}px)`;}
+function resetStick(e){if(pointer===e.pointerId){pointer=null;move.x=move.y=0;knob.style.transform='translate(0,0)';}}
+stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')shoot();});addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('mousemove',e=>{if(running&&e.buttons===1){yaw-=e.movementX*.003;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.003,-1.1,1.1);}});
+addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
+try{makeWorld();loading.style.display='none';}catch(err){loading.innerHTML='<div><h2>Não foi possível carregar o 3D</h2><p>Verifique sua conexão com a internet e abra o arquivo novamente.</p><small>'+String(err.message)+'</small></div>';console.error(err);}
+animate();
+</script>
+</body>
+</html>
